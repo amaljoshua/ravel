@@ -1,4 +1,10 @@
+import dns from "node:dns";
+import net from "node:net";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+
+dns.setDefaultResultOrder("ipv4first");
+net.setDefaultAutoSelectFamily(false);
+
 import type {
   AuthUserProfile,
   ChatMessage,

@@ -74,16 +74,24 @@ export async function POST(req: NextRequest) {
 
   const authHeader = req.headers.get("authorization");
   if (authHeader) {
+    let decoded;
     try {
-      const decoded = await verifyBearerToken(authHeader);
-      if (!decoded) {
-        return NextResponse.json(
-          { error: "Invalid authentication token." },
-          { status: 401 }
-        );
-      }
-      authUserId = decoded.uid;
+      decoded = await verifyBearerToken(authHeader);
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Authentication failed.";
+      return NextResponse.json({ error: message }, { status: 401 });
+    }
 
+    if (!decoded) {
+      return NextResponse.json(
+        { error: "Invalid authentication token." },
+        { status: 401 }
+      );
+    }
+    authUserId = decoded.uid;
+
+    try {
       if (isDatabaseConfigured()) {
         await upsertUser({
           uid: decoded.uid,
@@ -110,8 +118,8 @@ export async function POST(req: NextRequest) {
       }
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "Authentication failed.";
-      return NextResponse.json({ error: message }, { status: 401 });
+        err instanceof Error ? err.message : "Database quota check failed.";
+      return NextResponse.json({ error: message }, { status: 503 });
     }
   } else {
     const ip = getClientIp(req);

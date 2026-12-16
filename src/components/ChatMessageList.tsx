@@ -1,15 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import {
-  BookOpen,
-  Check,
-  ChevronDown,
-  ChevronUp,
-  Copy,
-  FileText,
-  Sparkles,
-} from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Copy, FileText, Sparkles } from "lucide-react";
+import { MarkdownRenderer } from "@/components/MarkdownRenderer";
 import { STARTER_PROMPTS } from "@/lib/constants";
 import type { ActiveDocument, ChatMessage } from "@/types/ravel";
 
@@ -48,23 +41,23 @@ export function ChatMessageList({
   }
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6 space-y-6">
-      {/* Mobile PDF pill (desktop shows in TopBar) */}
-      <div className="md:hidden flex items-center justify-between gap-2 rounded-xl border border-[#1F2937] bg-[#131822] px-3 py-2 text-xs">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 space-y-7">
+      {/* Mobile PDF pill */}
+      <div className="md:hidden flex items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#2A2A2A] px-3.5 py-2 text-xs">
         <div className="flex items-center gap-2 min-w-0">
-          <FileText className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
-          <span className="truncate font-medium text-[#F8FAFC]">
+          <FileText className="w-3.5 h-3.5 text-[#9B9B9B] shrink-0" />
+          <span className="truncate font-medium text-[#ECECEC]">
             {activeDocument.title}
           </span>
         </div>
-        <span className="shrink-0 rounded-full bg-[#3B82F6]/15 px-2 py-0.5 text-[11px] font-medium text-[#60A5FA]">
+        <span className="shrink-0 text-[11px] text-[#9B9B9B]">
           {activeDocument.pageCount}{" "}
           {activeDocument.pageCount === 1 ? "page" : "pages"} indexed
         </span>
       </div>
 
       {activeDocument.chunksPurged && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200">
+        <div className="rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs sm:text-sm text-amber-200">
           Document text older than 30 days was automatically purged to keep
           storage lean. Your chat history remains intact—re-upload the PDF to
           ask new questions.
@@ -73,17 +66,17 @@ export function ChatMessageList({
 
       {/* Starter prompt chips when PDF is freshly loaded */}
       {messages.length === 0 && !activeDocument.chunksPurged && (
-        <div className="rounded-2xl border border-[#1F2937] bg-[#131822] p-5 sm:p-6">
-          <div className="flex items-center gap-2 text-xs font-medium text-[#60A5FA] mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
+        <div className="rounded-2xl border border-white/[0.08] bg-[#2A2A2A] p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-xs font-medium text-[#9B9B9B] mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-[#ECECEC]" />
             Ready to answer from {activeDocument.pageCount}{" "}
             {activeDocument.pageCount === 1 ? "page" : "pages"}
           </div>
-          <h2 className="text-base sm:text-lg font-semibold text-[#F8FAFC]">
+          <h2 className="text-base sm:text-lg font-semibold text-[#ECECEC]">
             {activeDocument.title}
           </h2>
-          <p className="mt-1 text-sm text-[#94A3B8]">
-            Ask anything in the bar below, or start with a quick prompt:
+          <p className="mt-1 text-sm text-[#9B9B9B]">
+            Ask anything below, or start with a quick prompt:
           </p>
 
           <div className="mt-4 flex flex-wrap gap-2">
@@ -92,7 +85,7 @@ export function ChatMessageList({
                 key={prompt}
                 type="button"
                 onClick={() => onSelectStarterPrompt(prompt)}
-                className="rounded-full border border-[#1F2937] bg-[#0B0E14] hover:border-[#3B82F6]/60 hover:bg-[#3B82F6]/10 px-3.5 py-2 text-xs sm:text-sm font-medium text-[#F8FAFC] transition-colors cursor-pointer"
+                className="rounded-full border border-white/[0.08] bg-[#2F2F2F] hover:bg-[#3A3A3A] px-3.5 py-2 text-xs sm:text-sm font-medium text-[#ECECEC] transition-colors cursor-pointer"
               >
                 {prompt}
               </button>
@@ -111,7 +104,7 @@ export function ChatMessageList({
         if (msg.role === "user") {
           return (
             <div key={msg.id} className="flex justify-end">
-              <div className="max-w-[85%] sm:max-w-[75%] rounded-2xl rounded-tr-sm bg-[#3B82F6] px-4 py-3 text-sm sm:text-[15px] leading-relaxed text-white shadow-sm">
+              <div className="max-w-[85%] sm:max-w-[75%] rounded-3xl bg-[#2F2F2F] px-5 py-3 text-[15px] leading-relaxed text-[#ECECEC]">
                 {msg.content}
               </div>
             </div>
@@ -119,86 +112,86 @@ export function ChatMessageList({
         }
 
         return (
-          <div key={msg.id} className="flex justify-start">
-            <div className="w-full rounded-2xl border border-[#1F2937] bg-[#131822] px-4 py-4 sm:px-5 sm:py-4">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[#94A3B8]">
-                  <BookOpen className="w-3.5 h-3.5 text-[#3B82F6]" />
-                  Ravel
-                </div>
-
-                {msg.content && !(isStreaming && isLast) && (
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(msg.id, msg.content)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#1F2937] bg-[#0B0E14]/70 hover:bg-[#171E2B] px-2.5 py-1 text-[11px] font-medium text-[#94A3B8] hover:text-[#F8FAFC] transition-colors cursor-pointer"
-                  >
-                    {copiedId === msg.id ? (
-                      <>
-                        <Check className="w-3 h-3 text-emerald-400" />
-                        Copied
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        Copy Answer
-                      </>
-                    )}
-                  </button>
-                )}
-              </div>
-
-              <div className="text-sm sm:text-[15px] leading-relaxed text-[#F8FAFC] whitespace-pre-wrap">
-                {msg.content || (
-                  <span className="inline-flex items-center gap-1.5 text-[#94A3B8]">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#3B82F6] animate-pulse" />
-                    Searching document excerpts...
-                  </span>
-                )}
-              </div>
-
-              {/* Clickable source pills */}
-              {msg.citations && msg.citations.length > 0 && (
-                <div className="mt-4 pt-3 border-t border-[#1F2937]/80">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[11px] font-medium uppercase tracking-wide text-[#94A3B8]">
-                      Sources:
-                    </span>
-                    {msg.citations.map((citation) => {
-                      const isExpanded = expandedPage === citation.page;
-                      return (
-                        <button
-                          key={citation.page}
-                          type="button"
-                          onClick={() => toggleCitation(msg.id, citation.page)}
-                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
-                            isExpanded
-                              ? "border-[#3B82F6] bg-[#3B82F6]/20 text-[#93C5FD]"
-                              : "border-[#1F2937] bg-[#0B0E14] text-[#94A3B8] hover:border-[#3B82F6]/50 hover:text-[#F8FAFC]"
-                          }`}
-                        >
-                          Page {citation.page}
-                          {isExpanded ? (
-                            <ChevronUp className="w-3 h-3" />
-                          ) : (
-                            <ChevronDown className="w-3 h-3" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {activeQuote && (
-                    <div className="mt-3 rounded-xl border border-[#1F2937] bg-[#0B0E14] p-3.5 text-xs sm:text-sm leading-relaxed text-[#CBD5E1]">
-                      <div className="text-[11px] font-semibold text-[#60A5FA] mb-1">
-                        Quoted from Page {activeQuote.page}
-                      </div>
-                      <p className="italic">&ldquo;{activeQuote.quote}&rdquo;</p>
-                    </div>
-                  )}
-                </div>
+          <div key={msg.id} className="w-full space-y-3">
+            {/* Borderless ChatGPT-style response directly on #212121 canvas */}
+            <div className="text-[15px] leading-7 text-[#ECECEC]">
+              {msg.content ? (
+                <MarkdownRenderer content={msg.content} />
+              ) : (
+                <span className="inline-flex items-center gap-2 text-sm text-[#9B9B9B]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#ECECEC] animate-pulse" />
+                  Searching document excerpts...
+                </span>
               )}
             </div>
+
+            {/* Subtle monochrome copy icon + clickable source pills underneath */}
+            {(msg.content || (msg.citations && msg.citations.length > 0)) && (
+              <div className="space-y-3 pt-0.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  {msg.content && !(isStreaming && isLast) && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(msg.id, msg.content)}
+                      className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-[#9B9B9B] hover:text-[#ECECEC] hover:bg-[#2F2F2F] transition-colors cursor-pointer"
+                      aria-label="Copy answer"
+                      title="Copy answer"
+                    >
+                      {copiedId === msg.id ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#ECECEC]" />
+                          <span className="text-[#ECECEC]">Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  )}
+
+                  {msg.citations && msg.citations.length > 0 && (
+                    <>
+                      <span className="text-[11px] font-medium text-[#9B9B9B] ml-1">
+                        Sources
+                      </span>
+                      {msg.citations.map((citation) => {
+                        const isExpanded = expandedPage === citation.page;
+                        return (
+                          <button
+                            key={citation.page}
+                            type="button"
+                            onClick={() => toggleCitation(msg.id, citation.page)}
+                            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer ${
+                              isExpanded
+                                ? "bg-[#3A3A3A] text-white border border-white/20"
+                                : "bg-[#2F2F2F] hover:bg-[#3A3A3A] text-[#ECECEC] border border-white/[0.08]"
+                            }`}
+                          >
+                            Page {citation.page}
+                            {isExpanded ? (
+                              <ChevronUp className="w-3 h-3" />
+                            ) : (
+                              <ChevronDown className="w-3 h-3" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
+
+                {activeQuote && (
+                  <div className="rounded-2xl border border-white/[0.08] bg-[#262626] p-4 text-xs sm:text-sm leading-relaxed text-[#D4D4D4]">
+                    <div className="text-[11px] font-semibold uppercase tracking-wide text-[#9B9B9B] mb-1.5">
+                      Quoted from Page {activeQuote.page}
+                    </div>
+                    <p className="italic">&ldquo;{activeQuote.quote}&rdquo;</p>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         );
       })}

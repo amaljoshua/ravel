@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FileText, KeyRound, PanelLeft } from "lucide-react";
+import { KeyRound, PanelLeft } from "lucide-react";
 import { RavelLogo } from "@/components/RavelLogo";
 import type { ActiveDocument, AuthUserProfile, UsageStatus } from "@/types/ravel";
 
@@ -36,13 +36,13 @@ export function TopBar({
     "U";
 
   return (
-    <header className="h-14 shrink-0 border-b border-[#1F2937] bg-[#0B0E14]/95 backdrop-blur px-3 sm:px-4 flex items-center justify-between gap-2">
+    <header className="h-14 shrink-0 bg-[#212121] px-3 sm:px-4 flex items-center justify-between gap-2 border-b border-white/[0.08]">
       {/* Left: Sidebar toggle + Ravel logo */}
       <div className="flex items-center gap-2 min-w-0">
         <button
           type="button"
           onClick={onToggleSidebar}
-          className="p-2 rounded-lg text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#131822] border border-transparent hover:border-[#1F2937] transition-colors cursor-pointer"
+          className="p-2 rounded-lg text-[#9B9B9B] hover:text-[#ECECEC] hover:bg-[#2F2F2F] transition-colors cursor-pointer"
           aria-label="Toggle PDF threads sidebar"
         >
           <PanelLeft className="w-4 h-4" />
@@ -50,26 +50,25 @@ export function TopBar({
         <RavelLogo size={26} />
       </div>
 
-      {/* Center: Active PDF filename + page-count pill */}
+      {/* Center: Active PDF title + muted page count */}
       <div className="hidden md:flex items-center justify-center min-w-0 max-w-md">
         {activeDocument && (
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#1F2937] bg-[#131822] px-3 py-1 text-xs min-w-0">
-            <FileText className="w-3.5 h-3.5 text-[#3B82F6] shrink-0" />
-            <span className="truncate font-medium text-[#F8FAFC] max-w-[200px]">
+          <div className="inline-flex items-center gap-2 text-xs min-w-0">
+            <span className="truncate font-medium text-[#ECECEC] max-w-[240px]">
               {activeDocument.title}
             </span>
-            <span className="shrink-0 rounded-full bg-[#3B82F6]/15 px-2 py-0.5 text-[11px] font-medium text-[#60A5FA]">
-              {activeDocument.pageCount}{" "}
+            <span className="shrink-0 text-[#9B9B9B]">
+              · {activeDocument.pageCount}{" "}
               {activeDocument.pageCount === 1 ? "page" : "pages"} indexed
             </span>
           </div>
         )}
       </div>
 
-      {/* Right: Quota pill + Settings + Avatar / Sign Up */}
+      {/* Right: Muted quota counter + Settings + Avatar / Sign Up pill */}
       <div className="flex items-center gap-2 shrink-0">
         <span
-          className="inline-flex items-center rounded-full border border-[#1F2937] bg-[#131822] px-2.5 py-1 text-[11px] sm:text-xs font-medium text-[#94A3B8]"
+          className="inline-flex items-center px-2 py-1 text-[11px] sm:text-xs font-medium text-[#9B9B9B]"
           title={
             user
               ? `Daily quota resets at ${usage?.resetLabel || "1:30 PM IST"}`
@@ -82,10 +81,10 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenSettings}
-          className={`p-2 rounded-lg border transition-colors cursor-pointer ${
+          className={`p-2 rounded-lg transition-colors cursor-pointer ${
             hasByoKey
-              ? "border-[#3B82F6]/40 bg-[#3B82F6]/15 text-[#60A5FA]"
-              : "border-[#1F2937] bg-[#131822] text-[#94A3B8] hover:text-[#F8FAFC]"
+              ? "bg-[#2F2F2F] text-[#ECECEC]"
+              : "text-[#9B9B9B] hover:text-[#ECECEC] hover:bg-[#2F2F2F]"
           }`}
           title="Gemini API Key Settings"
           aria-label="API Key Settings"
@@ -99,11 +98,11 @@ export function TopBar({
             <img
               src={user.photoURL}
               alt={user.displayName || "User avatar"}
-              className="w-8 h-8 rounded-full border border-[#1F2937] object-cover"
+              className="w-8 h-8 rounded-full border border-white/[0.12] object-cover"
             />
           ) : (
             <div
-              className="w-8 h-8 rounded-full bg-[#3B82F6] text-white text-xs font-semibold flex items-center justify-center"
+              className="w-8 h-8 rounded-full bg-[#2F2F2F] border border-white/[0.12] text-[#ECECEC] text-xs font-semibold flex items-center justify-center"
               title={user.email || "Signed in"}
             >
               {initials}
@@ -112,7 +111,7 @@ export function TopBar({
         ) : (
           <Link
             href="/signup"
-            className="rounded-lg bg-[#3B82F6] hover:bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition-colors"
+            className="rounded-full bg-[#FFFFFF] hover:bg-[#E5E5E5] px-3.5 py-1.5 text-xs font-semibold text-[#0D0D0D] transition-colors"
           >
             Sign Up
           </Link>

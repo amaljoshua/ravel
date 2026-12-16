@@ -119,13 +119,13 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="min-h-dvh bg-[#0B0E14] text-[#F8FAFC] flex flex-col">
-      <header className="w-full border-b border-[#1F2937] bg-[#0B0E14]/90 backdrop-blur">
+    <div className="min-h-dvh bg-[#212121] text-[#ECECEC] flex flex-col">
+      <header className="w-full border-b border-white/[0.08] bg-[#212121]">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 h-14 flex items-center justify-between">
           <RavelLogo />
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#94A3B8] hover:text-[#F8FAFC] transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-[#9B9B9B] hover:text-[#ECECEC] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Ravel
@@ -134,27 +134,27 @@ export default function SignUpPage() {
       </header>
 
       <main className="flex-1 flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md rounded-2xl border border-[#1F2937] bg-[#131822] p-6 sm:p-8 shadow-2xl">
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#F8FAFC]">
+        <div className="w-full max-w-md rounded-3xl border border-white/[0.08] bg-[#2A2A2A] p-6 sm:p-8 shadow-2xl">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#ECECEC]">
             Create your Ravel account
           </h1>
-          <p className="mt-2 text-sm text-[#94A3B8] leading-relaxed">
-            Unlock <strong className="text-[#F8FAFC]">40 questions/day</strong>{" "}
+          <p className="mt-2 text-sm text-[#9B9B9B] leading-relaxed">
+            Unlock <strong className="text-[#ECECEC]">40 questions/day</strong>{" "}
             and automatically carry over any active guest PDF chat across
             devices.
           </p>
 
-          <ul className="mt-5 space-y-2.5 text-xs sm:text-sm text-[#CBD5E1]">
+          <ul className="mt-5 space-y-2.5 text-xs sm:text-sm text-[#D4D4D4]">
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#3B82F6] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#ECECEC] shrink-0" />
               40 grounded questions every day (resets at 1:30 PM IST)
             </li>
             <li className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-4 h-4 text-[#3B82F6] shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#ECECEC] shrink-0" />
               Saved PDF threads synced in Neon PostgreSQL
             </li>
             <li className="flex items-center gap-2.5">
-              <ShieldCheck className="w-4 h-4 text-[#3B82F6] shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-[#ECECEC] shrink-0" />
               Seamless carry-over of your current guest chat
             </li>
           </ul>
@@ -164,11 +164,11 @@ export default function SignUpPage() {
               type="button"
               disabled={loading || carryingOver || !firebaseConfigured}
               onClick={handleGoogleSignUp}
-              className="w-full inline-flex items-center justify-center gap-3 rounded-xl bg-white hover:bg-slate-100 disabled:opacity-60 px-5 py-3 text-sm font-semibold text-slate-900 transition-colors cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-3 rounded-full bg-[#FFFFFF] hover:bg-[#E5E5E5] disabled:opacity-60 px-5 py-3 text-sm font-semibold text-[#0D0D0D] transition-colors cursor-pointer"
             >
               {loading || carryingOver ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin text-slate-700" />
+                  <Loader2 className="w-4 h-4 animate-spin text-[#0D0D0D]" />
                   {carryingOver ? "Syncing your PDF chat..." : "Signing in..."}
                 </>
               ) : (

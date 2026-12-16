@@ -593,7 +593,7 @@ export default function HomePage() {
   // Wait briefly for Firebase auth hydration before choosing Welcome vs Workspace
   if (!authReady) {
     return (
-      <div className="min-h-dvh bg-[#0B0E14] flex items-center justify-center text-sm text-[#94A3B8]">
+      <div className="min-h-dvh bg-[#212121] flex items-center justify-center text-sm text-[#9B9B9B]">
         Loading Ravel...
       </div>
     );
@@ -615,7 +615,7 @@ export default function HomePage() {
   const guestRemaining = Math.max(0, GUEST_QUESTION_LIMIT - guestCount);
 
   return (
-    <div className="h-dvh flex flex-col overflow-hidden bg-[#0B0E14] text-[#F8FAFC]">
+    <div className="h-dvh flex flex-col overflow-hidden bg-[#212121] text-[#ECECEC]">
       <TopBar
         onToggleSidebar={() => setSidebarOpen((prev) => !prev)}
         activeDocument={activeDocument}
@@ -673,7 +673,7 @@ export default function HomePage() {
               <div className="mx-auto w-full max-w-3xl px-4 pb-4">
                 <div
                   role="alert"
-                  className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-200"
+                  className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-xs sm:text-sm text-red-200"
                 >
                   {chatError}
                 </div>
@@ -682,7 +682,7 @@ export default function HomePage() {
           </div>
 
           {/* Bottom Dock: Floating limit card above Composer bar (never overlaps) */}
-          <div className="shrink-0 bg-[#0B0E14]/95 backdrop-blur pt-2">
+          <div className="shrink-0 bg-[#212121] pt-2">
             {showGuestCard && (
               <FloatingLimitCard
                 mode="guest"

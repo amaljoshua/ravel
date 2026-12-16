@@ -35,8 +35,8 @@ export function ComposerBar({
   }, [value]);
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-3 sm:px-4 pb-3 sm:pb-4">
-      <div className="flex items-end gap-2 rounded-2xl border border-[#1F2937] bg-[#131822] px-2.5 py-2 shadow-lg focus-within:border-[#3B82F6]/60 transition-colors">
+    <div className="mx-auto w-full max-w-3xl px-3 sm:px-4 pb-3 sm:pb-5">
+      <div className="flex items-end gap-2 rounded-3xl border border-white/[0.08] bg-[#2F2F2F] px-3 py-2 shadow-xl transition-colors focus-within:border-white/[0.16]">
         <input
           ref={fileInputRef}
           type="file"
@@ -52,7 +52,7 @@ export function ComposerBar({
         <button
           type="button"
           onClick={() => fileInputRef.current?.click()}
-          className="p-2 rounded-xl text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#1F2937]/70 transition-colors shrink-0 cursor-pointer"
+          className="p-2 rounded-full text-[#9B9B9B] hover:text-[#ECECEC] hover:bg-[#3A3A3A] transition-colors shrink-0 cursor-pointer"
           title="Upload a PDF"
           aria-label="Attach PDF"
         >
@@ -74,29 +74,29 @@ export function ComposerBar({
             }
           }}
           placeholder={placeholder}
-          className="flex-1 resize-none bg-transparent py-1.5 text-sm sm:text-[15px] text-[#F8FAFC] placeholder:text-[#64748B] focus:outline-none disabled:opacity-60 max-h-36"
+          className="flex-1 resize-none bg-transparent py-1.5 text-sm sm:text-[15px] text-[#ECECEC] placeholder:text-[#9B9B9B] focus:outline-none disabled:opacity-60 max-h-36"
         />
 
         {isStreaming ? (
           <button
             type="button"
             onClick={onStop}
-            className="p-2 rounded-xl bg-red-500/20 border border-red-500/40 text-red-300 hover:bg-red-500/30 transition-colors shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#FFFFFF] hover:bg-[#E5E5E5] text-[#0D0D0D] flex items-center justify-center transition-colors shrink-0 cursor-pointer"
             title="Stop generating"
             aria-label="Stop generating"
           >
-            <Square className="w-4 h-4 fill-current" />
+            <Square className="w-3.5 h-3.5 fill-current" />
           </button>
         ) : (
           <button
             type="button"
             disabled={disabled || !value.trim()}
             onClick={onSubmit}
-            className="p-2 rounded-xl bg-[#3B82F6] hover:bg-[#2563EB] disabled:opacity-40 disabled:hover:bg-[#3B82F6] text-white transition-colors shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-full bg-[#FFFFFF] hover:bg-[#E5E5E5] disabled:bg-[#424242] disabled:text-[#212121] text-[#0D0D0D] flex items-center justify-center transition-colors shrink-0 cursor-pointer disabled:cursor-default"
             title="Send question"
             aria-label="Send question"
           >
-            <ArrowUp className="w-4 h-4" />
+            <ArrowUp className="w-4 h-4 stroke-[2.25]" />
           </button>
         )}
       </div>

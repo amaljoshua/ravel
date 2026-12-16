@@ -11,7 +11,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#0B0E14",
+  themeColor: "#212121",
 };
 
 export default function RootLayout({
@@ -21,7 +21,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
-      <body className="min-h-dvh bg-[#0B0E14] text-[#F8FAFC] selection:bg-[#3B82F6]/30 selection:text-white">
+      <body className="min-h-dvh bg-[#212121] text-[#ECECEC] selection:bg-white/20 selection:text-white">
         {children}
       </body>
     </html>
