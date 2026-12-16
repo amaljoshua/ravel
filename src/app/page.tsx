@@ -498,6 +498,14 @@ export default function HomePage() {
                       : m
                   )
                 );
+              } else if (currentEvent === "replace" && payload.text) {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantMsgId
+                      ? { ...m, content: payload.text ?? m.content }
+                      : m
+                  )
+                );
               } else if (currentEvent === "citations" && payload.citations) {
                 setMessages((prev) =>
                   prev.map((m) =>

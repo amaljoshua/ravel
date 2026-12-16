@@ -41,59 +41,62 @@ function buildPrompt(
     .join("\n");
 }
 
-async function openGeminiStream(
+function buildRequestBody(model: string, prompt: string) {
+  const isGemma = model.toLowerCase().startsWith("gemma");
+  const generationConfig = {
+    temperature: 0.2,
+    maxOutputTokens: 2048,
+  };
+
+  if (isGemma) {
+    return {
+      contents: [
+        {
+          role: "user",
+          parts: [{ text: `${SYSTEM_INSTRUCTION}\n\n${prompt}` }],
+        },
+      ],
+      generationConfig,
+    };
+  }
+
+  return {
+    systemInstruction: {
+      parts: [{ text: SYSTEM_INSTRUCTION }],
+    },
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+    ],
+    generationConfig,
+  };
+}
+
+async function openGeminiRequest(
   model: string,
+  endpoint: "streamGenerateContent?alt=sse" | "generateContent",
   apiKey: string,
   prompt: string,
   signal?: AbortSignal
 ): Promise<Response> {
+  const sep = endpoint.includes("?") ? "&" : "?";
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
     model
-  )}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
-
-  // Gemma models reject systemInstruction on v1beta; prepend rules into user prompt for Gemma.
-  const isGemma = model.toLowerCase().startsWith("gemma");
-
-  const body = isGemma
-    ? {
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: `${SYSTEM_INSTRUCTION}\n\n${prompt}` }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 1200,
-        },
-      }
-    : {
-        systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
-        },
-        contents: [
-          {
-            role: "user",
-            parts: [{ text: prompt }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0.2,
-          maxOutputTokens: 1200,
-        },
-      };
+  )}:${endpoint}${sep}key=${encodeURIComponent(apiKey)}`;
 
   return fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
+    body: JSON.stringify(buildRequestBody(model, prompt)),
     signal,
   });
 }
 
 /**
  * Calls Gemini streaming SSE endpoint with automatic model fallback on HTTP 429
- * rate-limit responses (primary -> Gemini Flash -> Gemma).
+ * rate-limit or unavailable model errors.
  */
 export async function streamGroundedAnswer(params: {
   question: string;
@@ -112,8 +115,9 @@ export async function streamGroundedAnswer(params: {
   let lastStatus = 500;
 
   for (const model of models) {
-    const res = await openGeminiStream(
+    const res = await openGeminiRequest(
       model,
+      "streamGenerateContent?alt=sse",
       params.apiKey,
       prompt,
       params.signal
@@ -126,7 +130,6 @@ export async function streamGroundedAnswer(params: {
     lastStatus = res.status;
     lastErrorText = await res.text().catch(() => "");
 
-    // Automatically fall back to next model on 429 rate limits or temporary 503
     if (res.status === 429 || res.status === 503 || res.status === 404) {
       continue;
     }
@@ -139,4 +142,48 @@ export async function streamGroundedAnswer(params: {
   throw new Error(
     `All fallback models returned ${lastStatus}. ${lastErrorText || "Rate limit exceeded."}`
   );
+}
+
+/**
+ * Non-streaming fallback if an upstream SSE stream drops prematurely without
+ * emitting a finishReason.
+ */
+export async function generateGroundedAnswerOnce(params: {
+  question: string;
+  chunks: PdfChunk[];
+  history: Array<{ role: "user" | "assistant"; content: string }>;
+  apiKey: string;
+  signal?: AbortSignal;
+}): Promise<{ text: string; modelUsed: string }> {
+  const models = getModelFallbackChain();
+  const prompt = buildPrompt(params.question, params.chunks, params.history);
+
+  for (const model of models) {
+    const res = await openGeminiRequest(
+      model,
+      "generateContent",
+      params.apiKey,
+      prompt,
+      params.signal
+    );
+    if (!res.ok) continue;
+
+    const json = (await res.json()) as {
+      candidates?: Array<{
+        content?: { parts?: Array<{ text?: string; thought?: boolean }> };
+      }>;
+    };
+    const parts = json.candidates?.[0]?.content?.parts ?? [];
+    const text = parts
+      .filter((p) => p.text && !p.thought)
+      .map((p) => p.text ?? "")
+      .join("")
+      .trim();
+
+    if (text) {
+      return { text, modelUsed: model };
+    }
+  }
+
+  throw new Error("Could not recover incomplete response from Gemini.");
 }

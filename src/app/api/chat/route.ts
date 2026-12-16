@@ -6,7 +6,10 @@ import {
   upsertUser,
 } from "@/db/client";
 import { verifyBearerToken } from "@/lib/firebase-admin";
-import { streamGroundedAnswer } from "@/lib/gemini";
+import {
+  generateGroundedAnswerOnce,
+  streamGroundedAnswer,
+} from "@/lib/gemini";
 import { checkAndIncrementGuestIp, consumeUserDailyQuota } from "@/lib/quota";
 import { buildCitationsFromAnswer, rankChunksBM25 } from "@/lib/retrieval";
 import type { PdfChunk, UsageStatus } from "@/types/ravel";
@@ -187,6 +190,40 @@ export async function POST(req: NextRequest) {
       const decoder = new TextDecoder();
       let buffer = "";
       let fullText = "";
+      let sawFinishReason = false;
+
+      const processLines = (lines: string[]) => {
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const jsonStr = trimmed.slice(5).trim();
+          if (!jsonStr || jsonStr === "[DONE]") continue;
+
+          try {
+            const parsed = JSON.parse(jsonStr) as {
+              candidates?: Array<{
+                finishReason?: string;
+                content?: {
+                  parts?: Array<{ text?: string; thought?: boolean }>;
+                };
+              }>;
+            };
+            const candidate = parsed.candidates?.[0];
+            if (candidate?.finishReason) {
+              sawFinishReason = true;
+            }
+            const parts = candidate?.content?.parts ?? [];
+            for (const part of parts) {
+              if (part.text && !part.thought) {
+                fullText += part.text;
+                controller.enqueue(formatSse("token", { text: part.text }));
+              }
+            }
+          } catch {
+            // Ignore partial SSE keepalive chunks
+          }
+        }
+      };
 
       try {
         while (true) {
@@ -196,29 +233,32 @@ export async function POST(req: NextRequest) {
           buffer += decoder.decode(value, { stream: true });
           const lines = buffer.split(/\r?\n/);
           buffer = lines.pop() ?? "";
+          processLines(lines);
+        }
 
-          for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith("data:")) continue;
-            const jsonStr = trimmed.slice(5).trim();
-            if (!jsonStr || jsonStr === "[DONE]") continue;
+        // Flush any remaining decoder/buffer text at stream EOF
+        buffer += decoder.decode();
+        if (buffer.trim()) {
+          processLines(buffer.split(/\r?\n/));
+        }
 
-            try {
-              const parsed = JSON.parse(jsonStr) as {
-                candidates?: Array<{
-                  content?: { parts?: Array<{ text?: string }> };
-                }>;
-              };
-              const parts = parsed.candidates?.[0]?.content?.parts ?? [];
-              for (const part of parts) {
-                if (part.text) {
-                  fullText += part.text;
-                  controller.enqueue(formatSse("token", { text: part.text }));
-                }
-              }
-            } catch {
-              // Ignore partial SSE keepalive chunks
+        // Recover cleanly if upstream SSE closed mid-sentence without finishReason
+        if (!sawFinishReason && !req.signal.aborted) {
+          try {
+            const recovered = await generateGroundedAnswerOnce({
+              question,
+              chunks: selectedChunks,
+              history,
+              apiKey,
+              signal: req.signal,
+            });
+            if (recovered.text) {
+              fullText = recovered.text;
+              modelUsed = recovered.modelUsed;
+              controller.enqueue(formatSse("replace", { text: fullText }));
             }
+          } catch {
+            // Keep partial fullText if recovery fails
           }
         }
 

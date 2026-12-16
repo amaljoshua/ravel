@@ -18,7 +18,11 @@ export const STARTER_PROMPTS = [
 export const NOT_COVERED_PHRASE = "That isn't covered in this document.";
 
 export function getModelFallbackChain(): string[] {
-  const primary = process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash-lite";
-  const defaults = ["gemini-2.5-flash-lite", "gemini-2.5-flash", "gemma-3-27b-it"];
+  const primary = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
+  const defaults = [
+    "gemini-3.5-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.6-flash",
+  ];
   return [primary, ...defaults.filter((m) => m !== primary)];
 }
